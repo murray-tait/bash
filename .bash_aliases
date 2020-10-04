@@ -1,0 +1,41 @@
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+
+alias python=python3
+
+alias sshforget="ssh-keygen -f "/home/murray/.ssh/known_hosts" -R" 
+
+alias tfp="terraform workspace list && terraform plan"
+alias tfa="terraform workspace list && terraform apply"
+alias tfaa="terraform workspace list && terraform apply --auto-approve"
+alias tfi="terraform init"
+alias tfw="terraform workspace"
+alias tf="terraform"
+alias tfws="terraform workspace select"
+
+alias remote="ssh -i ~/.ssh/workspace.pem ec2-user@murray.workspaces.urbanfortress.uk"
+alias ..="cd .."
+alias ...='cd ../../../'
+alias ....='cd ../../../../'
+alias .....='cd ../../../../'
+alias .4='cd ../../../../'
+alias .5='cd ../../../../..'
+
+alias mnt="mount | awk -F' ' '{ printf \"%s\t%s\n\",\$1,\$3; }' | column -t | egrep ^/dev/ | sort"
+
+alias gt="git log --pretty=oneline --graph --decorate --all"
+alias gittree="git log --pretty=oneline --graph --decorate --all"
+
+function moobang() {
+   docker-compose stop 
+   docker-compose rm -f 
+   docker-compose build
+   docker-compose up -d 
+   docker-compose logs -t -f
+}  
+
+# Add an "alert" alias for long running commands.  Use like so:
+#   sleep 10; alert
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+
