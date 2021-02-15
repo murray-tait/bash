@@ -26,6 +26,7 @@ whiptail --checklist --noitem \
     "Endpoint Verification" off \
     "GoLang" on \
     "Packer" on \
+    "ARM Packer" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -260,5 +261,25 @@ if [[ $picks ==  *"Packer"* ]]; then
       curl "https://releases.hashicorp.com/packer/1.6.6/packer_1.6.6_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
       unzip $HOME/Downloads/packer_1.6.6_linux_amd64.zip
       sudo mv packer /usr/local/bin
+   fi
+fi
+
+# Install ARM Packer
+if [[ $picks ==  *"ARM Packer"* ]]; then
+   if packer-builder-arm version > /dev/null ; then
+      printf "${GREEN}"
+      echo "ARM Packer is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing ARM Packer"
+      printf "${NC}"
+      pushd ..
+         git clone https://github.com/mkaczanowski/packer-builder-arm
+         cd packer-builder-arm/
+         go mod download
+         go build
+         sudo mv packer-builder-arm /usr/local/bin
+      popd
    fi
 fi
