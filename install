@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 24 40 13 \
+    "What do you want to install?" 24 40 16 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -27,6 +27,7 @@ whiptail --checklist --noitem \
     "GoLang" on \
     "Packer" on \
     "ARM Packer" on \
+    "Terraform" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -266,7 +267,7 @@ fi
 
 # Install ARM Packer
 if [[ $picks ==  *"ARM Packer"* ]]; then
-   if packer-builder-arm version > /dev/null ; then
+   if [ -f /usr/local/bin/packer-builder-arm ]; then
       printf "${GREEN}"
       echo "ARM Packer is already installed"
       printf "${NC}"
@@ -283,3 +284,20 @@ if [[ $picks ==  *"ARM Packer"* ]]; then
       popd
    fi
 fi
+
+# Install Terraform
+if [[ $picks ==  *"Terraform"* ]]; then
+   if terraform version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Terraformer is already installed"
+      printf "${NC}" 
+   else
+      printf "${GREEN}"
+      echo "Installing Terraform"
+      printf "${NC}"
+      curl "https://releases.hashicorp.com/terraform/0.14.6/terraform_0.14.6_linux_amd64.zip" -o "$HOME/Downloads/terraform_0.14.6_linux_amd64.zip"
+      unzip $HOME/Downloads/terraform_0.14.6_linux_amd64.zip
+      sudo mv terraform /usr/local/bin
+   fi
+fi
+
