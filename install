@@ -1,0 +1,229 @@
+#!/bin/bash
+
+set -e
+
+# sudo apt-get update
+
+RED='\033[0;31m'
+NC='\033[0m'
+GREEN='\033[0;32m'
+
+tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
+
+whiptail --checklist --noitem \
+    "What do you want to install?" 24 40 13 \
+    "These Bash startup scripts" on \
+    "Starship" on \
+    "Chrome" on \
+    "Slack" on \
+    "Firewall" off \
+    "Teams" off \
+    "Corsair Keyboard Driver" off \
+    "SDKMan" on \
+    "Docker" on \
+    "VSCode" on \
+    "Python 3" on \
+    "Endpoint Verification" off \
+    1>&1 2>$tempfile
+
+picks=$(cat $tempfile)
+
+if [[ $picks == *"The Fuck"* ]]; then
+   echo $picks
+   picks="$picks \"Python 3\""
+fi
+
+if dpkg -s curl > /dev/null ; then
+   printf "${GREEN}"
+   echo "Basic packages already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing some basic packages"
+   printf "${NC}"
+   sudo apt-get install git curl nmap -y
+fi
+
+# Overlay this repo into the users bash startup scripts
+if [[ $picks == *"These Bash startup scripts"* ]]; then
+   if [[ -L "$HOME/.bashrc" ]]; then
+      printf "${GREEN}"
+      echo "Bash startup scripts already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Bash startup scripts"
+      printf "${NC}"      rm -f $HOME/.bashrc
+      ln -s ${PWD}/.bashrc $HOME/.bashrc
+      rm -f $HOME/.bash_profile 
+      ln -s ${PWD}/.bash_profile $HOME/.bash_profile
+      rm -f $HOME/.bash_logout 2> /dev/null
+      ln -s ${PWD}/.bash_logout $HOME/.bash_logout
+      rm -f $HOME/.bash_aliases 2> /dev/null
+      ln -s ${PWD}/.bash_aliases $HOME/.bash_aliases
+      rm -f $HOME/.profile 2> /dev/null
+      ln -s ${PWD}/.profile $HOME/.profile
+   fi
+fi
+
+# Install Google Chrome
+if [[ $picks == *"Chrome"* ]]; then
+   if dpkg -s google-chrome-stable > /dev/null ; then
+      printf "${GREEN}"
+      echo "Chrome already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Chrome"
+      printf "${NC}"
+      curl "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" -o "$HOME/Downloads/google-chrome-stable_current_amd64.deb"
+      sudo dpkg -i $HOME/Downloads/google-chrome-stable_current_amd64.deb
+   fi
+fi
+
+# Install Slack
+if [[ $picks == *"Slack"* ]]; then
+   if dpkg -s slack-desktop > /dev/null ; then
+      printf "${GREEN}"
+      echo "Slack already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Slack"
+      printf "${NC}"
+      curl "https://downloads.slack-edge.com/linux_releases/slack-desktop-4.12.2-amd64.deb" -o "$HOME/Downloads/slack-desktop-4.12.2-amd64.deb"
+      sudo dpkg -i $HOME/Downloads/slack-desktop-4.12.2-amd64.deb
+   fi
+fi
+
+# Start Firewall
+if [[ $picks == *"Firewall"* ]]; then
+   if sudo ufw status | grep -qw active > /dev/null ; then
+      printf "${GREEN}"
+      echo "Firewall is already active"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Firewall"
+      printf "${NC}"
+      sudo ufw default deny incoming
+      sudo ufw default allow outgoing
+      sudo ufw enable
+   fi
+fi
+
+# Install Teams
+if [[ $picks == *"Teams"* ]]; then
+   if dpkg -s  teams > /dev/null ; then
+      printf "${GREEN}"
+      echo "Teams already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Teams"
+      curl "https://packages.microsoft.com/repos/ms-teams/pool/main/t/teams/teams_1.3.00.30857_amd64.deb" -o "$HOME/Downloads/teams_1.3.00.30857_amd64.deb"
+      sudo dpkg -i $HOME/Downloads/teams_1.3.00.30857_amd64.deb
+   fi
+fi
+
+# Install Corsair keyboard Driver
+if [[ $picks == *"Corsair Keyboard Driver"* ]]; then
+   if dpkg -s ckb-next > /dev/null ; then
+      printf "${GREEN}"
+      echo "Corsair Keyboard Driver already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Corsair Keyboard Driver"
+      printf "${NC}"
+      sudo add-apt-repository ppa:tatokis/ckb-next -y
+      sudo apt-get update
+      sudo apt install ckb-next -y
+   fi
+fi
+
+# Install SDKMan
+if [[ $picks == *"SDKMan"* ]]; then
+   if [[ -d $HOME/.sdkman ]] ; then
+      printf "${GREEN}"
+      echo "SDKMan already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing SDKMan"
+      printf "${NC}"
+      curl -s "https://get.sdkman.io" | bash
+      source "$HOME/.sdkman/bin/sdkman-init.sh"
+   fi
+fi
+
+# Install Endpoint verification
+if [[ $picks == *"Endpoint Verification"* ]]; then
+   if dpkg -s endpoint-verification > /dev/null ; then
+      printf "${GREEN}"
+      echo "Endpoint verification already installed"
+      printf "${NC}"
+   else 
+      printf "${GREEN}"
+      echo "Installing endpoint verification"
+      printf "${NC}"
+      sudo apt-get install endpoint-verification -y
+   fi
+fi
+
+# Install docker
+if [[ $picks == *"Docker"* ]]; then
+   if dpkg -s docker.io > /dev/null ; then
+      printf "${GREEN}"
+      echo "Docker is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Docker"
+      printf "${NC}"
+      sudo apt install docker.io -y
+   fi
+fi
+
+# Install VSCode
+if [[ $picks == *"VSCode"* ]]; then
+   if dpkg -s code > /dev/null ; then
+      printf "${GREEN}"
+      echo "VSCode is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing VSCode"
+      printf "${NC}"
+      curl -o ${HOME}/Downloads/code.deb -L http://go.microsoft.com/fwlink/?LinkID=760868
+      sudo dpkg -i $HOME/Downloads/code.deb
+   fi
+fi
+
+# Install Starship cross-shell prompt
+if [[ $picks == *"Starship"* ]]; then
+   if starship --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Starship is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Starship"
+      printf "${NC}"
+      curl -fsSL https://starship.rs/install.sh | bash
+   fi 
+fi
+
+# Install python3
+if [[ $picks == *"Python 3"* ]]; then
+   if dpkg -s python3-dev > /dev/null  ; then
+      printf "${GREEN}"
+      echo "Python 3 is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Python 3"
+      printf "${NC}"
+      sudo apt install python3-dev python3-pip python3-setuptools -y
+   fi
+fi
