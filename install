@@ -25,6 +25,7 @@ whiptail --checklist --noitem \
     "Python 3" on \
     "Endpoint Verification" off \
     "GoLang" on \
+    "Packer" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -230,9 +231,9 @@ if [[ $picks == *"Python 3"* ]]; then
    fi
 fi
 
-# INstall golang
+# Install golang
 if [[ $picks ==  *"GoLang"* ]]; then
-   if go version ; then
+   if go version > /dev/null ; then
       printf "${GREEN}"
       echo "GoLang is already installed"
       printf "${NC}"
@@ -243,5 +244,21 @@ if [[ $picks ==  *"GoLang"* ]]; then
       curl "https://dl.google.com/go/go1.15.8.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.15.8.linux-amd64.tar.gz"
       tar -C /usr/local -xzf $HOME/Downloads/go1.15.8.linux-amd64.tar.gz
       export PATH=$PATH:/usr/local/go/bin
+   fi
+fi
+
+# Install Packer
+if [[ $picks ==  *"Packer"* ]]; then
+   if packer version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Packer is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Packer"
+      printf "${NC}"
+      curl "https://releases.hashicorp.com/packer/1.6.6/packer_1.6.6_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
+      unzip $HOME/Downloads/packer_1.6.6_linux_amd64.zip
+      sudo mv packer /usr/local/bin
    fi
 fi
