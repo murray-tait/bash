@@ -112,6 +112,9 @@ fi
 
 export GOPATH=$HOME/go
 
+if [ -d /usr/local/go/bin ]; then
+    export PATH=$PATH:/usr/local/go/bin
+fi
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
 #__conda_setup="$('/home/murray/anaconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"

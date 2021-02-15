@@ -24,6 +24,7 @@ whiptail --checklist --noitem \
     "VSCode" on \
     "Python 3" on \
     "Endpoint Verification" off \
+    "GoLang" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -41,7 +42,8 @@ else
    printf "${GREEN}"
    echo "Installing some basic packages"
    printf "${NC}"
-   sudo apt-get install git curl nmap -y
+   sudo apt-get update
+   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools -y
 fi
 
 # Overlay this repo into the users bash startup scripts
@@ -225,5 +227,21 @@ if [[ $picks == *"Python 3"* ]]; then
       echo "Installing Python 3"
       printf "${NC}"
       sudo apt install python3-dev python3-pip python3-setuptools -y
+   fi
+fi
+
+# INstall golang
+if [[ $picks ==  *"GoLang"* ]]; then
+   if go version ; then
+      printf "${GREEN}"
+      echo "GoLang is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing GoLang"
+      printf "${NC}"
+      curl "https://dl.google.com/go/go1.15.8.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.15.8.linux-amd64.tar.gz"
+      tar -C /usr/local -xzf $HOME/Downloads/go1.15.8.linux-amd64.tar.gz
+      export PATH=$PATH:/usr/local/go/bin
    fi
 fi
