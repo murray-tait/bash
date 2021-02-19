@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 24 40 16 \
+    "What do you want to install?" 24 40 18 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -28,6 +28,8 @@ whiptail --checklist --noitem \
     "Packer" on \
     "ARM Packer" on \
     "Terraform" on \
+    "Remmina" on \
+    "Gnome Tweaks" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -289,7 +291,7 @@ fi
 if [[ $picks ==  *"Terraform"* ]]; then
    if terraform version > /dev/null ; then
       printf "${GREEN}"
-      echo "Terraformer is already installed"
+      echo "Terraform is already installed"
       printf "${NC}" 
    else
       printf "${GREEN}"
@@ -301,3 +303,34 @@ if [[ $picks ==  *"Terraform"* ]]; then
    fi
 fi
 
+# Install Remmina
+if [[ $picks ==  *"Remmina"* ]]; then
+   if dpkg -s remmina > /dev/null ; then
+      printf "${GREEN}"
+      echo "Remmina is already installed"
+      printf "${NC}" 
+   else
+      printf "${GREEN}"
+      echo "Installing Remmina"
+      printf "${NC}"
+      sudo apt-add-repository ppa:remmina-ppa-team/remmina-next
+      sudo apt update
+      sudo apt install remmina remmina-plugin-rdp remmina-plugin-secret
+   fi
+fi
+
+# Install Gnome Tweaks
+if [[ $picks == *"Gnome Tweaks"* ]]; then
+   if dpkg -s gnome-tweak-tool > /dev/null ; then
+      printf "${GREEN}"
+      echo "Gnome Tweaks is already installed"
+      printf "${NC}"
+   else
+      printf "${GREEN}"
+      echo "Installing Gnome Tweaks"
+      printf "${NC}"
+      sudo apt-add-repository universe
+      sudo apt install gnome-tweak-tool -y
+      gsettings set org.gnome.mutter workspaces-only-on-primary false
+   fi
+fi
