@@ -113,6 +113,10 @@ if [ -d "$HOME/bin" ] ; then
     PATH="$HOME/bin:$PATH"
 fi
 
+if [ -d "$HOME/usr/bin/credentials" ] ; then
+    PATH="$HOME/usr/bin/credentials:$PATH"
+fi
+
 # set PATH so it includes user's directory local bin
 PATH="./bin:$PATH"
 
