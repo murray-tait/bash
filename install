@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 24 40 18 \
+    "What do you want to install?" 24 40 20 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -29,7 +29,9 @@ whiptail --checklist --noitem \
     "ARM Packer" on \
     "Terraform" on \
     "Remmina" on \
-    "Gnome Tweaks" on \
+    "Gnome weaks" on \
+    "Node" on \
+    "Yarn" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -288,7 +290,8 @@ if [[ $picks ==  *"ARM Packer"* ]]; then
 fi
 
 # Install Terraform
-if [[ $picks ==  *"Terraform"* ]]; then
+if [[ 
+   $picks ==  *"Terraform"* ]]; then
    if terraform version > /dev/null ; then
       printf "${GREEN}"
       echo "Terraform is already installed"
@@ -297,8 +300,8 @@ if [[ $picks ==  *"Terraform"* ]]; then
       printf "${GREEN}"
       echo "Installing Terraform"
       printf "${NC}"
-      curl "https://releases.hashicorp.com/terraform/0.14.6/terraform_0.14.6_linux_amd64.zip" -o "$HOME/Downloads/terraform_0.14.6_linux_amd64.zip"
-      unzip $HOME/Downloads/terraform_0.14.6_linux_amd64.zip
+      curl "https://releases.hashicorp.com/terraform/0.14.7/terraform_0.14.7_linux_amd64.zip" -o "$HOME/Downloads/terraform_0.14.7_linux_amd64.zip"
+      unzip $HOME/Downloads/terraform_0.14.7_linux_amd64.zip
       sudo mv terraform /usr/local/bin
    fi
 fi
@@ -333,4 +336,28 @@ if [[ $picks == *"Gnome Tweaks"* ]]; then
       sudo apt install gnome-tweak-tool -y
       gsettings set org.gnome.mutter workspaces-only-on-primary false
    fi
+fi
+
+# Install Node
+if [[ $picks == *"Node"* ]]; then
+  if node --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Node is already installed"
+      printf "${NC}"
+  else
+    curl -fsSL https://deb.nodesource.com/setup_15.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+  fi 
+fi
+
+if [[ $picks == *"Yarn"* ]]; then
+  if yarn --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Yarn is already installed"
+      printf "${NC}"
+  else
+      curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
+      echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+      sudo apt update && sudo apt install yarn
+  fi
 fi
