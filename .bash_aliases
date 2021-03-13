@@ -6,13 +6,14 @@ alias python=python3
 
 alias sshforget="ssh-keygen -f "/home/murray/.ssh/known_hosts" -R" 
 
-alias tfp="terraform workspace list && terraform plan"
+alias tfp="terraform workspace list && terraform plan -lock=false"
 alias tfa="terraform workspace list && terraform apply"
 alias tfaa="terraform workspace list && terraform apply --auto-approve"
 alias tfi="terraform init"
 alias tfw="terraform workspace"
 alias tf="terraform"
 alias tfws="terraform workspace select"
+alias tff="terraform fmt"
 
 alias remote="ssh -i ~/.ssh/workspace.pem ec2-user@murray.workspaces.urbanfortress.uk"
 alias ..="cd .."
