@@ -44,18 +44,6 @@ xterm*|rxvt*)
     ;;
 esac
 
-# enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    alias ls='ls --color=auto'
-    #alias dir='dir --color=auto'
-    #alias vdir='vdir --color=auto'
-
-    alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
-fi
-
 # Alias definitions.
 # You may want to put all your additions into a separate file like
 # ~/.bash_aliases, instead of adding them here directly.
@@ -82,10 +70,10 @@ fi
 # The next line enables shell command completion for gcloud.
 # source '/home/murray/r10k/sts_workspaces/neoalert/google-cloud-sdk/google-cloud-sdk/completion.bash.inc'
 
-export GOPATH=$HOME/go
 
 if [ -d /usr/local/go/bin ]; then
-    export PATH=$PATH:/usr/local/go/bin
+    export GOPATH=$HOME/go
+    export PATH=/usr/local/go/bin:$PATH
 fi
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
@@ -108,17 +96,9 @@ if [ -f ~/.bash_ssh ]; then
     . ~/.bash_ssh
 fi
 
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/bin" ] ; then
-    PATH="$HOME/bin:$PATH"
+if [ -d "$HOME/.local/bin/shared/credentials" ] ; then
+    export PATH="$HOME/.local/bin/shared/credentials:$PATH"
 fi
-
-if [ -d "$HOME/usr/bin/credentials" ] ; then
-    PATH="$HOME/usr/bin/credentials:$PATH"
-fi
-
-# set PATH so it includes user's directory local bin
-PATH="./bin:$PATH"
 
 if [ -d "${HOME}/SmartBear/" ]; then
     export SOAPUI_BIN_EXT=${HOME}/SmartBear/SoapUI-5.4.0/bin/ext
@@ -131,3 +111,11 @@ export SDKMAN_DIR="/home/murray/.sdkman"
 [[ -s "/home/murray/.sdkman/bin/sdkman-init.sh" ]] && source "/home/murray/.sdkman/bin/sdkman-init.sh"
 
 eval "$(thefuck --alias)"
+
+if [ -d ~/.local/bin ]; then
+    export PATH=$HOME/.local/bin:$PATH
+fi
+
+if [ -d $HOME/.poetry/bin ]; then
+    export PATH="$HOME/.poetry/bin:$PATH"
+fi
