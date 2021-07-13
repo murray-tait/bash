@@ -119,3 +119,7 @@ fi
 if [ -d $HOME/.poetry/bin ]; then
     export PATH="$HOME/.poetry/bin:$PATH"
 fi
+
+if [ -d "$HOME/.local/share/apache-jmeter" ]; then
+    export PATH=$HOME/.local/share/apache-jmeter/bin:$PATH
+fi

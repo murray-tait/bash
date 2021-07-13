@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 24 40 20 \
+    "What do you want to install?" 24 40 21 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -32,6 +32,7 @@ whiptail --checklist --noitem \
     "Gnome weaks" on \
     "Node" on \
     "Yarn" on \
+    "JMeter" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -305,6 +306,25 @@ if [[
       sudo mv terraform /usr/local/bin
    fi
 fi
+
+# Install JMeter
+if [[ 
+   $picks ==  *"JMeter"* ]]; then
+   if [ -d "$HOME/.local/share/apache-jmeter" ]; then
+      printf "${GREEN}"
+      echo "JMeter is already installed"
+      printf "${NC}" 
+   else
+      printf "${GREEN}"
+      echo "Installing JMeter"
+      printf "${NC}"
+      curl "https://apache.mirrors.nublue.co.uk//jmeter/binaries/apache-jmeter-5.4.1.tgz" -o "$HOME/Downloads/apache-jmeter-5.4.1.tgz"
+      unzip $HOME/Downloads/apache-jmeter-5.4.1.tgz -d ~/.local/shared
+      ln -s ~/.local/shared/apache-jmeter ~/.local/shared/apache-jmeter-5.4.1
+   fi
+fi
+
+
 
 # Install Remmina
 if [[ $picks ==  *"Remmina"* ]]; then
