@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 24 40 21 \
+    "What do you want to install?" 27 40 22 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -33,6 +33,7 @@ whiptail --checklist --noitem \
     "Node" on \
     "Yarn" on \
     "JMeter" on \
+    "Hub" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -51,7 +52,7 @@ else
    echo "Installing some basic packages"
    printf "${NC}"
    sudo apt-get update
-   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools -y
+   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq -y
 fi
 
 # Overlay this repo into the users bash startup scripts
@@ -319,8 +320,8 @@ if [[
       echo "Installing JMeter"
       printf "${NC}"
       curl "https://apache.mirrors.nublue.co.uk//jmeter/binaries/apache-jmeter-5.4.1.tgz" -o "$HOME/Downloads/apache-jmeter-5.4.1.tgz"
-      unzip $HOME/Downloads/apache-jmeter-5.4.1.tgz -d ~/.local/shared
-      ln -s ~/.local/shared/apache-jmeter ~/.local/shared/apache-jmeter-5.4.1
+      unzip $HOME/Downloads/apache-jmeter-5.4.1.tgz -d ~/.local/share
+      ln -s  ~/.local/share/apache-jmeter-5.4.1 ~/.local/share/apache-jmeter
    fi
 fi
 
@@ -379,5 +380,17 @@ if [[ $picks == *"Yarn"* ]]; then
       curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
       echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
       sudo apt update && sudo apt install yarn
+  fi
+fi
+
+if [[ $picks == *"Hub"* ]]; then
+  if hub --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Hub is already installed"
+      printf "${NC}"
+  else
+      curl -L https://github.com/github/hub/releases/download/v2.14.2/hub-linux-amd64-2.14.2.tgz -o "$HOME/downloads/hub-linux-amd64-2.14.2.tgz"
+      tar -zxvf $HOME/downloads/hub-linux-amd64-2.14.2.tgz -C ~/.local/share
+      ln -s  ~/.local/share/hub-linux-amd64-2.14.2 ~/.local/share/hub-linux
   fi
 fi
