@@ -11,7 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 27 40 22 \
+    "What do you want to install?" 26 42 20 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -34,6 +34,7 @@ whiptail --checklist --noitem \
     "Yarn" on \
     "JMeter" on \
     "Hub" on \
+    "Intellij" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -52,7 +53,7 @@ else
    echo "Installing some basic packages"
    printf "${NC}"
    sudo apt-get update
-   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq -y
+   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y
 fi
 
 # Overlay this repo into the users bash startup scripts
@@ -392,5 +393,17 @@ if [[ $picks == *"Hub"* ]]; then
       curl -L https://github.com/github/hub/releases/download/v2.14.2/hub-linux-amd64-2.14.2.tgz -o "$HOME/downloads/hub-linux-amd64-2.14.2.tgz"
       tar -zxvf $HOME/downloads/hub-linux-amd64-2.14.2.tgz -C ~/.local/share
       ln -s  ~/.local/share/hub-linux-amd64-2.14.2 ~/.local/share/hub-linux
+  fi
+fi
+
+if [[ $picks == *"Intellij"* ]]; then
+  if yarn --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Intellij is already installed"
+      printf "${NC}"
+  else
+      curl -fsSL https://download-cdn.jetbrains.com/idea/ideaIC-2021.2.1.tar.gz -o "$HOME/downloads/ideaIC-2021.2.1.tar.gz"
+      tar -zxvf $HOME/downloads/ideaIC-2021.2.1.tar.gz -C ~/.local/share
+      ln -s ~/.local/share/idea-IC-212.5080.55 ~/.local/share/idea-IC
   fi
 fi

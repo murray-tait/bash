@@ -128,3 +128,8 @@ if [ -d "$HOME/.local/share/hub-linux" ]; then
     export PATH=$HOME/.local/share/hub-linux/bin:$PATH
     eval "$(hub alias -s)"
 fi
+
+if [ -d $HOME/.local/share/idea-IC ]; then
+    export PATH=$HOME/.local/share/idea-IC/bin:$PATH
+    alias idea=idea.sh
+fi
