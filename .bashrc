@@ -90,6 +90,8 @@ fi
 #unset __conda_setup
 # <<< conda initialize <<<
 
+complete -W "\`grep -oE '^[a-zA-Z0-9_.-]+:([^=]|$)' ?akefile | sed 's/[^a-zA-Z0-9_.-]*$//'\`" make
+
 export BROWSER=/usr/bin/google-chrome
 
 if [ -f ~/.bash_ssh ]; then
@@ -126,5 +128,10 @@ fi
 
 if [ -d "$HOME/.local/share/hub-linux" ]; then
     export PATH=$HOME/.local/share/hub-linux/bin:$PATH
+    eval "$(hub alias -s)"
+fi
+
+if [ -d "$HOME/.local/share/liquibase" ]; then
+    export PATH=$HOME/.local/share/liquibase:$PATH
     eval "$(hub alias -s)"
 fi
