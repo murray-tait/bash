@@ -308,7 +308,7 @@ if [[
       echo "Installing Terraform"
       printf "${NC}"
       curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
-      apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com ${AZ_REPO} main"
+      apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
       apt-get update 
       apt-get install terraform=1.0.11 -y
    fi
@@ -401,7 +401,6 @@ if [[ $picks == *"Hub"* ]]; then
   fi
 fi
 
-<<<<<<< HEAD
 if [[ $picks == *"Liquibase"* ]]; then
   if liquibase --version > /dev/null ; then
       printf "${GREEN}"
@@ -415,7 +414,6 @@ if [[ $picks == *"Liquibase"* ]]; then
   fi
 fi
 
-=======
 if [[ $picks == *"Intellij"* ]]; then
   if yarn --version > /dev/null ; then
       printf "${GREEN}"
@@ -427,4 +425,3 @@ if [[ $picks == *"Intellij"* ]]; then
       ln -s ~/.local/share/idea-IC-212.5080.55 ~/.local/share/idea-IC
   fi
 fi
->>>>>>> 0ac3a7a263b992af958538c628d084b8399de130
