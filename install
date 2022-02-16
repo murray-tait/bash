@@ -11,11 +11,7 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-<<<<<<< HEAD
-    "What do you want to install?" 28 40 23 \
-=======
-    "What do you want to install?" 26 42 20 \
->>>>>>> 0ac3a7a263b992af958538c628d084b8399de130
+    "What do you want to install?" 29 42 24 \
     "These Bash startup scripts" on \
     "Starship" on \
     "Chrome" on \
@@ -39,6 +35,8 @@ whiptail --checklist --noitem \
     "JMeter" on \
     "Hub" on \
     "Liquibase" on \
+    "Intellij" on \
+    "Poetry" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -255,7 +253,7 @@ if [[ $picks ==  *"GoLang"* ]]; then
       echo "Installing GoLang"
       printf "${NC}"
       curl "https://dl.google.com/go/go1.15.8.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.15.8.linux-amd64.tar.gz"
-      tar -C /usr/local -xzf $HOME/Downloads/go1.15.8.linux-amd64.tar.gz
+      sudo tar -C /usr/local -xzf $HOME/Downloads/go1.15.8.linux-amd64.tar.gz
       export PATH=$PATH:/usr/local/go/bin
    fi
 fi
@@ -385,7 +383,7 @@ if [[ $picks == *"Yarn"* ]]; then
   else
       curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
       echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
-      sudo apt update && sudo apt install yarn
+      sudo apt update && sudo apt install yarn -y
   fi
 fi
 
@@ -423,5 +421,15 @@ if [[ $picks == *"Intellij"* ]]; then
       curl -fsSL https://download-cdn.jetbrains.com/idea/ideaIC-2021.2.1.tar.gz -o "$HOME/downloads/ideaIC-2021.2.1.tar.gz"
       tar -zxvf $HOME/downloads/ideaIC-2021.2.1.tar.gz -C ~/.local/share
       ln -s ~/.local/share/idea-IC-212.5080.55 ~/.local/share/idea-IC
+  fi
+fi
+
+if [[ $picks == *"Poetry"* ]]; then
+  if poetry --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "Poetry is already installed"
+      printf "${NC}"
+  else 
+     curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/install-poetry.py | python -
   fi
 fi
