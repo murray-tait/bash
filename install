@@ -11,32 +11,33 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 whiptail --checklist --noitem \
-    "What do you want to install?" 29 42 24 \
-    "These Bash startup scripts" on \
-    "Starship" on \
-    "Chrome" on \
-    "Slack" on \
+    "What do you want to install?" 32 42 26 \
+    "These Bash startup scripts" off \
+    "Starship" off \
+    "Chrome" off \
+    "Slack" off \
     "Firewall" off \
     "Teams" off \
     "Corsair Keyboard Driver" off \
-    "SDKMan" on \
-    "Docker" on \
-    "VSCode" on \
-    "Python 3" on \
+    "SDKMan" off \
+    "Docker" off \
+    "VSCode" off \
+    "Python 3" off \
     "Endpoint Verification" off \
-    "GoLang" on \
-    "Packer" on \
-    "ARM Packer" on \
-    "Terraform" on \
-    "Remmina" on \
-    "Gnome weaks" on \
-    "Node" on \
-    "Yarn" on \
-    "JMeter" on \
-    "Hub" on \
-    "Liquibase" on \
-    "Intellij" on \
-    "Poetry" on \
+    "GoLang" off \
+    "Packer" off \
+    "ARM Packer" off \
+    "Terraform" off \
+    "Remmina" off \
+    "Gnome weaks" off \
+    "Node" off \
+    "Yarn" off \
+    "JMeter" off \
+    "Hub" off \
+    "Liquibase" off \
+    "Intellij" off \
+    "Poetry" off \
+    "GCloud" off \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -432,4 +433,18 @@ if [[ $picks == *"Poetry"* ]]; then
   else 
      curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/install-poetry.py | python -
   fi
+fi
+
+if [[ $picks == *"GCloud"* ]]; then
+   if gcloud --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "GCloud is already installed"
+      printf "${NC}"
+   else
+      echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+      curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
+      sudo apt-get update 
+      sudo apt-get install -y google-cloud-sdk
+      sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-sdk-app-engine-python-extras google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
+   fi
 fi
