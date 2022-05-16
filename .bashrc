@@ -133,7 +133,6 @@ fi
 
 if [ -d "$HOME/.local/share/liquibase" ]; then
     export PATH=$HOME/.local/share/liquibase:$PATH
-    eval "$(hub alias -s)"
 fi
 
 export NVM_DIR="$HOME/.nvm"
