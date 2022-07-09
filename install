@@ -16,28 +16,26 @@ whiptail --checklist --noitem \
     "Starship" off \
     "Chrome" off \
     "Slack" off \
-    "Firewall" off \
     "Teams" off \
     "Corsair Keyboard Driver" off \
     "SDKMan" off \
     "Docker" off \
     "VSCode" off \
     "Python 3" off \
-    "Endpoint Verification" off \
     "GoLang" off \
     "Packer" off \
     "ARM Packer" off \
     "Terraform" off \
     "Remmina" off \
-    "Gnome weaks" off \
+    "Gnome Tweaks" off \
     "Node" off \
     "Yarn" off \
     "JMeter" off \
     "Hub" off \
     "Liquibase" off \
     "Intellij" off \
-    "Poetry" off \
     "GCloud" off \
+    "cloud_sql_proxy" off \
     "gh" off \
     1>&1 2>$tempfile
 
@@ -69,9 +67,10 @@ if [[ $picks == *"These Bash startup scripts"* ]]; then
    else
       printf "${GREEN}"
       echo "Installing Bash startup scripts"
-      printf "${NC}"      rm -f $HOME/.bashrc
+      printf "${NC}"
+      rm -f $HOME/.bashrc
       ln -s ${PWD}/.bashrc $HOME/.bashrc
-      rm -f $HOME/.bash_profile 
+      rm -f $HOME/.bash_profile
       ln -s ${PWD}/.bash_profile $HOME/.bash_profile
       rm -f $HOME/.bash_logout 2> /dev/null
       ln -s ${PWD}/.bash_logout $HOME/.bash_logout
@@ -79,6 +78,8 @@ if [[ $picks == *"These Bash startup scripts"* ]]; then
       ln -s ${PWD}/.bash_aliases $HOME/.bash_aliases
       rm -f $HOME/.profile 2> /dev/null
       ln -s ${PWD}/.profile $HOME/.profile
+      mkdir $HOME/.local/bin
+      PATH=$HOME/.local/bin:$PATH
    fi
 fi
 
@@ -173,20 +174,6 @@ if [[ $picks == *"SDKMan"* ]]; then
    fi
 fi
 
-# Install Endpoint verification
-if [[ $picks == *"Endpoint Verification"* ]]; then
-   if dpkg -s endpoint-verification > /dev/null ; then
-      printf "${GREEN}"
-      echo "Endpoint verification already installed"
-      printf "${NC}"
-   else 
-      printf "${GREEN}"
-      echo "Installing endpoint verification"
-      printf "${NC}"
-      sudo apt-get install endpoint-verification -y
-   fi
-fi
-
 # Install docker
 if [[ $picks == *"Docker"* ]]; then
    if dpkg -s docker.io > /dev/null ; then
@@ -226,7 +213,7 @@ if [[ $picks == *"Starship"* ]]; then
       printf "${GREEN}"
       echo "Installing Starship"
       printf "${NC}"
-      curl -fsSL https://starship.rs/install.sh | bash
+      curl -fsSL https://starship.rs/install.sh | sh
    fi 
 fi
 
@@ -254,15 +241,15 @@ if [[ $picks ==  *"GoLang"* ]]; then
       printf "${GREEN}"
       echo "Installing GoLang"
       printf "${NC}"
-      curl "https://dl.google.com/go/go1.15.8.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.15.8.linux-amd64.tar.gz"
-      sudo tar -C /usr/local -xzf $HOME/Downloads/go1.15.8.linux-amd64.tar.gz
+      curl "https://dl.google.com/go/go1.18.3.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.18.3.linux-amd64.tar.gz"
+      sudo tar -C /usr/local -xzf $HOME/Downloads/go1.18.3.linux-amd64.tar.gz
       export PATH=$PATH:/usr/local/go/bin
    fi
 fi
 
 # Install Packer
 if [[ $picks ==  *"Packer"* ]]; then
-   if packer version > /dev/null ; then
+   if $HOME/.local/bin/packer version > /dev/null ; then
       printf "${GREEN}"
       echo "Packer is already installed"
       printf "${NC}"
@@ -272,13 +259,13 @@ if [[ $picks ==  *"Packer"* ]]; then
       printf "${NC}"
       curl "https://releases.hashicorp.com/packer/1.6.6/packer_1.6.6_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
       unzip $HOME/Downloads/packer_1.6.6_linux_amd64.zip
-      sudo mv packer ~/.local/bin
+      sudo mv packer ~/.local/bin/packer
    fi
 fi
 
 # Install ARM Packer
 if [[ $picks ==  *"ARM Packer"* ]]; then
-   if [ -f /usr/local/bin/packer-builder-arm ]; then
+   if [ -f $HOME/.local/bin/packer-builder-arm ]; then
       printf "${GREEN}"
       echo "ARM Packer is already installed"
       printf "${NC}"
@@ -291,14 +278,13 @@ if [[ $picks ==  *"ARM Packer"* ]]; then
          cd packer-builder-arm/
          go mod download
          go build
-         sudo mv packer-builder-arm ~/.local/bin
+         sudo mv packer-builder-arm ~/.local/bin/
       popd
    fi
 fi
 
 # Install Terraform
-if [[ 
-   $picks ==  *"Terraform"* ]]; then
+if [[ $picks ==  *"Terraform"* ]]; then
    if terraform version > /dev/null ; then
       printf "${GREEN}"
       echo "Terraform is already installed"
@@ -308,9 +294,9 @@ if [[
       echo "Installing Terraform"
       printf "${NC}"
       curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
-      apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
-      apt-get update 
-      apt-get install terraform=1.0.11 -y
+      sudo apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+      sudo apt-get update 
+      sudo apt-get install terraform=1.2.4 -y
    fi
 fi
 
@@ -325,13 +311,11 @@ if [[
       printf "${GREEN}"
       echo "Installing JMeter"
       printf "${NC}"
-      curl "https://apache.mirrors.nublue.co.uk//jmeter/binaries/apache-jmeter-5.4.1.tgz" -o "$HOME/Downloads/apache-jmeter-5.4.1.tgz"
-      unzip $HOME/Downloads/apache-jmeter-5.4.1.tgz -d ~/.local/share
-      ln -s  ~/.local/share/apache-jmeter-5.4.1 ~/.local/share/apache-jmeter
+      curl "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-5.5.zip" -o "$HOME/Downloads/apache-jmeter-5.5.zip"
+      unzip $HOME/Downloads/apache-jmeter-5.5.zip -d ~/.local/share
+      ln -s  ~/.local/share/apache-jmeter-5.5 ~/.local/share/apache-jmeter
    fi
 fi
-
-
 
 # Install Remmina
 if [[ $picks ==  *"Remmina"* ]]; then
@@ -372,7 +356,7 @@ if [[ $picks == *"Node"* ]]; then
       echo "Node is already installed"
       printf "${NC}"
   else
-    curl -fsSL https://deb.nodesource.com/setup_17.x | sudo -E bash -
+    sudo apt-get update
     sudo apt-get install -y nodejs
   fi 
 fi
@@ -426,16 +410,6 @@ if [[ $picks == *"Intellij"* ]]; then
   fi
 fi
 
-if [[ $picks == *"Poetry"* ]]; then
-  if poetry --version > /dev/null ; then
-      printf "${GREEN}"
-      echo "Poetry is already installed"
-      printf "${NC}"
-  else 
-     curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/install-poetry.py | python -
-  fi
-fi
-
 if [[ $picks == *"GCloud"* ]]; then
    if gcloud --version > /dev/null ; then
       printf "${GREEN}"
@@ -446,17 +420,40 @@ if [[ $picks == *"GCloud"* ]]; then
       curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
       sudo apt-get update 
       sudo apt-get install -y google-cloud-sdk
-      sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-sdk-app-engine-python-extras google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
+      sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-scloud_sql_proxydk-app-engine-python-extras google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
+   fi
+fi
+
+if [[ $picks == *"cloud_sql_proxy"* ]]; then
+   if cloud_sql_proxy --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "cloud_sql_proxy already installed"
+      printf "${NC}"
+   else
+      wget https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64 -O cloud_sql_proxy
+      chmod +x cloud_sql_proxy
+      mv cloud_sql_proxy ${HOME}/.local/bin/
    fi
 fi
    
 if [[ $picks == *"hub"* ]]; then
   if hub --version > /dev/null ; then
       printf "${GREEN}"
-      echo "gh is already installed"
+      echo "hub is already installed"
       printf "${NC}"
   else
+      sudo apt install hub
+   fi
+fi
+
+if  [[ $picks == *"gh"* ]]; then
+  if gh --version > /dev/null ; then
+      printf "${GREEN}"
+      echo "gh is already installed"
+      printf "${NC}"
+   else
       curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+      sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
       echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
       sudo apt update
       sudo apt install gh
