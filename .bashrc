@@ -75,44 +75,19 @@ if [ -d /usr/local/go/bin ]; then
     export GOPATH=$HOME/go
     export PATH=/usr/local/go/bin:$PATH
 fi
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-#__conda_setup="$('/home/murray/anaconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-#if [ $? -eq 0 ]; then
-#    eval "$__conda_setup"
-#else
-#    if [ -f "/home/murray/anaconda3/etc/profile.d/conda.sh" ]; then
-#        . "/home/murray/anaconda3/etc/profile.d/conda.sh"
-#    else
-#        export PATH="/home/murray/anaconda3/bin:$PATH"
-#    fi
-#fi
-#unset __conda_setup
-# <<< conda initialize <<<
 
-complete -W "\`grep -oE '^[a-zA-Z0-9_.-]+:([^=]|$)' ?akefile | sed 's/[^a-zA-Z0-9_.-]*$//'\`" make
-
-export BROWSER=/usr/bin/google-chrome
-
-if [ -f ~/.bash_ssh ]; then
-    . ~/.bash_ssh
-fi
-
-if [ -d "$HOME/.local/bin/shared/credentials" ] ; then
-    export PATH="$HOME/.local/bin/shared/credentials:$PATH"
-fi
-
-if [ -d "${HOME}/SmartBear/" ]; then
-    export SOAPUI_BIN_EXT=${HOME}/SmartBear/SoapUI-5.4.0/bin/ext
-    export SOAPUI_LIB=${HOME}/SmartBear/SoapUI-5.4.0/lib
-fi
+# complete -W "\`grep -oE '^[a-zA-Z0-export PYENV_ROOT="$HOME/.pyenv"
+# [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+# eval "$(pyenv init -)"
 
 eval "$(starship init bash)"
 
-export SDKMAN_DIR="/home/murray/.sdkman"
-[[ -s "/home/murray/.sdkman/bin/sdkman-init.sh" ]] && source "/home/murray/.sdkman/bin/sdkman-init.sh"
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
 eval "$(thefuck --alias)"
+
+eval `ssh-agent` >> /dev/null
 
 if [ -d ~/.local/bin ]; then
     export PATH=$HOME/.local/bin:$PATH
@@ -135,10 +110,19 @@ if [ -d "$HOME/.local/share/liquibase" ]; then
     export PATH=$HOME/.local/share/liquibase:$PATH
 fi
 
+
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+   . "$NVM_DIR/nvm.sh"  # This loads nvm
+   . "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+    nvm use default >> /dev/null
+fi
 
 export PATH=/usr/bin:$PATH
 
-nvm use default >> /dev/null
+if [ -d "$HOME/.pyenv/bin" ]; then 
+    export PATH="$HOME/.pyenv/bin:$PATH"
+    eval "$(pyenv init -)"
+
+    export PYENV_ROOT="$HOME/.pyenv"
+fi

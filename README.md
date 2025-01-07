@@ -37,6 +37,6 @@ git config user.email "6074789+deathtumble@users.noreply.github.com"
 
 ## Run the install script
 ```
-./install
+./install 
 ```
 

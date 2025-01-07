@@ -56,6 +56,7 @@ alias gitlog='git --no-pager log --graph --oneline --remotes -n20'
 alias gitpush='git push -u origin HEAD'
 alias sourceawsume='source awsume nhsd-ddc-spine-core-dev'
 
-alias ssh-personal="ssh-add -D 2> /dev/null && ssh-add ~/.ssh/private_github  2> /dev/null"
-alias ssh-iw="ssh-add -D 2> /dev/null && ssh-add ~/.ssh/infinity_github 2> /dev/null"
+alias ssh-self="ssh-add -D 2> /dev/null && ssh-add ~/.ssh/self  2> /dev/null"
+alias ssh-nge="ssh-add -D 2> /dev/null && ssh-add ~/.ssh/nge 2> /dev/null"
+alias ssh-az="ssh-add -D 2> /dev/null && ssh-add ~/.ssh/az 2> /dev/null"
 alias activate=". .venv/bin/activate"

@@ -10,33 +10,41 @@ GREEN='\033[0;32m'
 
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
+# Version
+slack_version=4.12.2
+go_version=1.18.3
+packer_version=1.6.6
+jmeter_version=5.6.3
+hub_version=2.14.2
+liquibase_version=4.4.2
+nvm_version=0.40.1
+default_node_version=v22.12.0
+
 whiptail --checklist --noitem \
     "What do you want to install?" 32 42 26 \
-    "These Bash startup scripts" off \
-    "Starship" off \
-    "Chrome" off \
-    "Slack" off \
-    "Teams" off \
-    "Corsair Keyboard Driver" off \
-    "SDKMan" off \
-    "Docker" off \
-    "VSCode" off \
-    "Python 3" off \
-    "GoLang" off \
-    "Packer" off \
-    "ARM Packer" off \
-    "Terraform" off \
-    "Remmina" off \
-    "Gnome Tweaks" off \
-    "Node" off \
-    "Yarn" off \
-    "JMeter" off \
-    "Hub" off \
-    "Liquibase" off \
-    "Intellij" off \
-    "GCloud" off \
-    "cloud_sql_proxy" off \
-    "gh" off \
+    "These Bash startup scripts" on \
+    "Starship" on \
+    "Chrome" on \
+    "Slack" on \
+    "Corsair Keyboard Driver" on \
+    "SDKMan" on \
+    "Docker" on \
+    "VSCode" on \
+    "Python 3" on \
+    "GoLang" on \
+    "Packer" on \
+    "ARM Packer" on\
+    "Terraform" on \
+    "Remmina" on \
+    "Node" on \
+    "Yarn" on \
+    "JMeter" on \
+    "Hub" on \
+    "Liquibase" on \
+    "GCloud" on \
+    "cloud_sql_proxy" on \
+    "gh" on \
+    "nvm" on \
     1>&1 2>$tempfile
 
 picks=$(cat $tempfile)
@@ -108,8 +116,8 @@ if [[ $picks == *"Slack"* ]]; then
       printf "${GREEN}"
       echo "Installing Slack"
       printf "${NC}"
-      curl "https://downloads.slack-edge.com/linux_releases/slack-desktop-4.12.2-amd64.deb" -o "$HOME/Downloads/slack-desktop-4.12.2-amd64.deb"
-      sudo dpkg -i $HOME/Downloads/slack-desktop-4.12.2-amd64.deb
+      curl "https://downloads.slack-edge.com/linux_releases/slack-desktop-${slack_version}-amd64.deb" -o "$HOME/Downloads/slack-desktop-${slack_version}-amd64.deb"
+      sudo dpkg -i $HOME/Downloads/slack-desktop-${slack_version}-amd64.deb
    fi
 fi
 
@@ -126,20 +134,6 @@ if [[ $picks == *"Firewall"* ]]; then
       sudo ufw default deny incoming
       sudo ufw default allow outgoing
       sudo ufw enable
-   fi
-fi
-
-# Install Teams
-if [[ $picks == *"Teams"* ]]; then
-   if dpkg -s  teams > /dev/null ; then
-      printf "${GREEN}"
-      echo "Teams already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Teams"
-      curl "https://packages.microsoft.com/repos/ms-teams/pool/main/t/teams/teams_1.3.00.30857_amd64.deb" -o "$HOME/Downloads/teams_1.3.00.30857_amd64.deb"
-      sudo dpkg -i $HOME/Downloads/teams_1.3.00.30857_amd64.deb
    fi
 fi
 
@@ -241,8 +235,9 @@ if [[ $picks ==  *"GoLang"* ]]; then
       printf "${GREEN}"
       echo "Installing GoLang"
       printf "${NC}"
-      curl "https://dl.google.com/go/go1.18.3.linux-amd64.tar.gz" -o "$HOME/Downloads/go1.18.3.linux-amd64.tar.gz"
-      sudo tar -C /usr/local -xzf $HOME/Downloads/go1.18.3.linux-amd64.tar.gz
+      mkdir -p $HOME/Downloads/
+      curl "https://dl.google.com/go/go${go_version}.linux-amd64.tar.gz" -o "$HOME/Downloads/go${go_version}.linux-amd64.tar.gz"
+      sudo tar -C /usr/local -xzf $HOME/Downloads/go${go_version}.linux-amd64.tar.gz
       export PATH=$PATH:/usr/local/go/bin
    fi
 fi
@@ -257,15 +252,15 @@ if [[ $picks ==  *"Packer"* ]]; then
       printf "${GREEN}"
       echo "Installing Packer"
       printf "${NC}"
-      curl "https://releases.hashicorp.com/packer/1.6.6/packer_1.6.6_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
-      unzip $HOME/Downloads/packer_1.6.6_linux_amd64.zip
+      curl "https://releases.hashicorp.com/packer/${packer_version}/packer_${packer_version}_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
+      unzip $HOME/Downloads/packer_${packer_version}_linux_amd64.zip
       sudo mv packer ~/.local/bin/packer
    fi
 fi
 
 # Install ARM Packer
 if [[ $picks ==  *"ARM Packer"* ]]; then
-   if [ -f $HOME/.local/bin/packer-builder-arm ]; then
+   if [ -f "$HOME/.local/bin/packer-builder-arm" ]; then
       printf "${GREEN}"
       echo "ARM Packer is already installed"
       printf "${NC}"
@@ -274,7 +269,10 @@ if [[ $picks ==  *"ARM Packer"* ]]; then
       echo "Installing ARM Packer"
       printf "${NC}"
       pushd ..
-         git clone https://github.com/mkaczanowski/packer-builder-arm
+         printf "here"
+         if [ ! -d "packer-builder-arm" ]; then
+            git clone https://github.com/mkaczanowski/packer-builder-arm
+         fi
          cd packer-builder-arm/
          go mod download
          go build
@@ -300,9 +298,8 @@ if [[ $picks ==  *"Terraform"* ]]; then
    fi
 fi
 
-# Install JMeter
-if [[ 
-   $picks ==  *"JMeter"* ]]; then
+# Install JMeter  -- fails
+if [[ $picks ==  *"JMeter"* ]]; then
    if [ -d "$HOME/.local/share/apache-jmeter" ]; then
       printf "${GREEN}"
       echo "JMeter is already installed"
@@ -311,15 +308,15 @@ if [[
       printf "${GREEN}"
       echo "Installing JMeter"
       printf "${NC}"
-      curl "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-5.5.zip" -o "$HOME/Downloads/apache-jmeter-5.5.zip"
-      unzip $HOME/Downloads/apache-jmeter-5.5.zip -d ~/.local/share
-      ln -s  ~/.local/share/apache-jmeter-5.5 ~/.local/share/apache-jmeter
+      curl "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-${jmeter_version}.zip" -o "$HOME/Downloads/apache-jmeter-${jmeter_version}.zip"
+      unzip $HOME/Downloads/apache-jmeter-${jmeter_version}.zip -d ~/.local/share
+      ln -s  ~/.local/share/apache-jmeter-${jmeter_version} ~/.local/share/apache-jmeter
    fi
 fi
 
 # Install Remmina
 if [[ $picks ==  *"Remmina"* ]]; then
-   if dpkg -s remmina > /dev/null ; then
+   if dpkg -s remmina 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "Remmina is already installed"
       printf "${NC}" 
@@ -333,25 +330,9 @@ if [[ $picks ==  *"Remmina"* ]]; then
    fi
 fi
 
-# Install Gnome Tweaks
-if [[ $picks == *"Gnome Tweaks"* ]]; then
-   if dpkg -s gnome-tweak-tool > /dev/null ; then
-      printf "${GREEN}"
-      echo "Gnome Tweaks is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Gnome Tweaks"
-      printf "${NC}"
-      sudo apt-add-repository universe
-      sudo apt install gnome-tweak-tool -y
-      gsettings set org.gnome.mutter workspaces-only-on-primary false
-   fi
-fi
-
 # Install Node
 if [[ $picks == *"Node"* ]]; then
-  if node --version > /dev/null ; then
+  if node --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "Node is already installed"
       printf "${NC}"
@@ -362,7 +343,7 @@ if [[ $picks == *"Node"* ]]; then
 fi
 
 if [[ $picks == *"Yarn"* ]]; then
-  if yarn --version > /dev/null ; then
+  if yarn --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "Yarn is already installed"
       printf "${NC}"
@@ -374,44 +355,33 @@ if [[ $picks == *"Yarn"* ]]; then
 fi
 
 if [[ $picks == *"Hub"* ]]; then
-  if hub --version > /dev/null ; then
+  if hub --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "Hub is already installed"
       printf "${NC}"
   else
-      curl -L https://github.com/github/hub/releases/download/v2.14.2/hub-linux-amd64-2.14.2.tgz -o "$HOME/Downloads/hub-linux-amd64-2.14.2.tgz"
-      tar -zxvf $HOME/Downloads/hub-linux-amd64-2.14.2.tgz -C ~/.local/share
-      ln -s  ~/.local/share/hub-linux-amd64-2.14.2 ~/.local/share/hub-linux
+      curl -L https://github.com/github/hub/releases/download/v${hub_version}/hub-linux-amd64-${hub_version}.tgz -o "$HOME/Downloads/hub-linux-amd64-${hub_version}.tgz"
+      tar -zxvf $HOME/Downloads/hub-linux-amd64-${hub_version}.tgz -C ~/.local/share
+      ln -s  ~/.local/share/hub-linux-amd64-${hub_version} ~/.local/share/hub-linux
   fi
 fi
 
 if [[ $picks == *"Liquibase"* ]]; then
-  if liquibase --version > /dev/null ; then
+  if [ -d "$HOME/.local/share/liquibase" ]; then
       printf "${GREEN}"
       echo "Liquibase is already installed"
       printf "${NC}"
   else
-      curl -L https://github.com/liquibase/liquibase/releases/download/v4.4.2/liquibase-4.4.2.tar.gz -o "$HOME/Downloads/liquibase-4.4.2.tar.gz"
-      mkdir -p ~/.local/share/liquibase-4.4.2
-      tar -zxvf $HOME/Downloads/liquibase-4.4.2.tar.gz -C ~/.local/share/liquibase-4.4.2
-      ln -s  ~/.local/share/liquibase-4.4.2 ~/.local/share/liquibase
-  fi
-fi
-
-if [[ $picks == *"Intellij"* ]]; then
-  if yarn --version > /dev/null ; then
-      printf "${GREEN}"
-      echo "Intellij is already installed"
-      printf "${NC}"
-  else
-      curl -fsSL https://download-cdn.jetbrains.com/idea/ideaIC-2021.2.1.tar.gz -o "$HOME/Downloads/ideaIC-2021.2.1.tar.gz"
-      tar -zxvf $HOME/Downloads/ideaIC-2021.2.1.tar.gz -C ~/.local/share
-      ln -s ~/.local/share/idea-IC-212.5080.55 ~/.local/share/idea-IC
+      curl -L https://github.com/liquibase/liquibase/releases/download/v${liquibase_version}/liquibase-${liquibase_version}.tar.gz -o "$HOME/Downloads/liquibase-${liquibase_version}.tar.gz"
+      mkdir -p ~/.local/share/liquibase-${liquibase_version}
+      tar -zxvf $HOME/Downloads/liquibase-${liquibase_version}.tar.gz -C ~/.local/share/liquibase-${liquibase_version}
+      rm ~/.local/share/liquibase
+      ln -s  ~/.local/share/liquibase-${liquibase_version} ~/.local/share/liquibase
   fi
 fi
 
 if [[ $picks == *"GCloud"* ]]; then
-   if gcloud --version > /dev/null ; then
+   if gcloud --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "GCloud is already installed"
       printf "${NC}"
@@ -425,7 +395,7 @@ if [[ $picks == *"GCloud"* ]]; then
 fi
 
 if [[ $picks == *"cloud_sql_proxy"* ]]; then
-   if cloud_sql_proxy --version > /dev/null ; then
+   if cloud_sql_proxy --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "cloud_sql_proxy already installed"
       printf "${NC}"
@@ -435,19 +405,10 @@ if [[ $picks == *"cloud_sql_proxy"* ]]; then
       mv cloud_sql_proxy ${HOME}/.local/bin/
    fi
 fi
-   
-if [[ $picks == *"hub"* ]]; then
-  if hub --version > /dev/null ; then
-      printf "${GREEN}"
-      echo "hub is already installed"
-      printf "${NC}"
-  else
-      sudo apt install hub
-   fi
-fi
+
 
 if  [[ $picks == *"gh"* ]]; then
-  if gh --version > /dev/null ; then
+  if gh --version 2> /dev/null > /dev/null ; then
       printf "${GREEN}"
       echo "gh is already installed"
       printf "${NC}"
@@ -457,5 +418,19 @@ if  [[ $picks == *"gh"* ]]; then
       echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
       sudo apt update
       sudo apt install gh
+   fi
+fi
+
+if  [[ $picks == *"nvm"* ]]; then
+  if [ -f "$HOME/.nvm/nvm.sh" ]; then
+      printf "${GREEN}"
+      echo "nvm is already installed"
+      printf "${NC}"
+   else
+      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v${nvm_version}/install.sh | bash
+      export NVM_DIR="$HOME/.nvm"
+      . "$NVM_DIR/nvm.sh"
+      . "$NVM_DIR/bash_completion"
+      nvm install ${default_node_version}
    fi
 fi
