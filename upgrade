@@ -1,0 +1,82 @@
+#!/bin/bash
+set -e
+
+RED='\033[0;31m'
+NC='\033[0m'
+GREEN='\033[0;32m'
+
+
+printf "${GREEN}"
+echo "Getting information about the latest versions of available apt packages"
+printf "${NC}"
+sudo apt update 
+
+printf "${GREEN}"
+echo "Updating this repository"
+printf "${NC}"
+hub sync
+
+printf "${GREEN}"
+echo "Updating PyEnv"
+printf "${NC}"
+pyenv update >> /dev/null
+
+printf "${GREEN}"
+echo "Updating SDKMan and it's database"
+printf "${NC}"
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+sdk selfupdate
+sdk update
+
+printf "${GREEN}"
+echo "Updating Google Cloud CLI"
+printf "${NC}"
+sudo apt upgrade -y \
+     google-cloud-sdk-app-engine-python \
+     google-cloud-sdk-app-engine-java \
+     google-cloud-sdk-app-engine-go \
+     google-cloud-sdk-bigtable-emulator \
+     google-cloud-sdk-cbt \
+     google-cloud-sdk-cloud-build-local \
+     google-cloud-sdk-datalab \
+     google-cloud-sdk-datastore-emulator \
+     google-cloud-sdk-firestore-emulator \
+     google-cloud-sdk-pubsub-emulator
+
+printf "${GREEN}"
+echo "Updating Docker"
+printf "${NC}"
+sudo apt upgrade -y docker.io
+
+printf "${GREEN}"
+echo "Updating Corsair keyboard Driver"
+printf "${NC}"
+sudo apt upgrade -y ckb-next
+
+printf "${GREEN}"
+echo "Updating Python"
+printf "${NC}"
+sudo apt upgrade -y python3-dev python3-pip python3-setuptools
+
+printf "${GREEN}"
+echo "Updating Remmina"
+printf "${NC}"
+sudo apt upgrade -y remmina remmina-plugin-rdp remmina-plugin-secret
+
+printf "${GREEN}"
+echo "Updating Yarn"
+printf "${NC}"
+sudo apt upgrade -y yarn
+
+printf "${GREEN}"
+echo "Updating Github CLI"
+printf "${NC}"
+sudo apt upgrade -y gh
+
+printf "${GREEN}"
+echo "Updating VSCode"
+printf "${NC}"
+sudo apt upgrade -y code
+printf "${NC}"
+
+

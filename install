@@ -2,7 +2,7 @@
 
 set -e
 
-# sudo apt-get update
+sudo apt update 
 
 RED='\033[0;31m'
 NC='\033[0m'
@@ -11,426 +11,438 @@ GREEN='\033[0;32m'
 tempfile=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
 
 # Version
-slack_version=4.12.2
-go_version=1.18.3
-packer_version=1.6.6
-jmeter_version=5.6.3
+jmeter_version=5.6
 hub_version=2.14.2
-liquibase_version=4.4.2
-nvm_version=0.40.1
+liquibase_version=4.30.0
+kotlin_version=2.1.0
+java_version=22.0.1-open
+grails_version=6.2.3
+groovy_version=4.0.24
+gradle_version=8.12
+maven_version=3.9.9
+packer_version=1.6.6
 default_node_version=v22.12.0
 
-whiptail --checklist --noitem \
-    "What do you want to install?" 32 42 26 \
-    "These Bash startup scripts" on \
-    "Starship" on \
-    "Chrome" on \
-    "Slack" on \
-    "Corsair Keyboard Driver" on \
-    "SDKMan" on \
-    "Docker" on \
-    "VSCode" on \
-    "Python 3" on \
-    "GoLang" on \
-    "Packer" on \
-    "ARM Packer" on\
-    "Terraform" on \
-    "Remmina" on \
-    "Node" on \
-    "Yarn" on \
-    "JMeter" on \
-    "Hub" on \
-    "Liquibase" on \
-    "GCloud" on \
-    "cloud_sql_proxy" on \
-    "gh" on \
-    "nvm" on \
-    1>&1 2>$tempfile
+slack_version=4.41.105
+go_version=1.18.3
+nvm_version=0.40.1
 
-picks=$(cat $tempfile)
+# Basic packages
+printf "${GREEN}"
+echo "Installing some basic packages"
+printf "${NC}"
+sudo apt-get update
+sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y
 
-if [[ $picks == *"The Fuck"* ]]; then
-   echo $picks
-   picks="$picks \"Python 3\""
-fi
-
-if dpkg -s curl > /dev/null ; then
+# Overlay this repo into the users bash startup scripts
+if [[ -L "$HOME/.bashrc" ]]; then
    printf "${GREEN}"
-   echo "Basic packages already installed"
+   echo "Bash startup scripts already installed"
    printf "${NC}"
 else
    printf "${GREEN}"
-   echo "Installing some basic packages"
+   echo "Installing Bash startup scripts"
    printf "${NC}"
-   sudo apt-get update
-   sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y
-fi
-
-# Overlay this repo into the users bash startup scripts
-if [[ $picks == *"These Bash startup scripts"* ]]; then
-   if [[ -L "$HOME/.bashrc" ]]; then
-      printf "${GREEN}"
-      echo "Bash startup scripts already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Bash startup scripts"
-      printf "${NC}"
-      rm -f $HOME/.bashrc
-      ln -s ${PWD}/.bashrc $HOME/.bashrc
-      rm -f $HOME/.bash_profile
-      ln -s ${PWD}/.bash_profile $HOME/.bash_profile
-      rm -f $HOME/.bash_logout 2> /dev/null
-      ln -s ${PWD}/.bash_logout $HOME/.bash_logout
-      rm -f $HOME/.bash_aliases 2> /dev/null
-      ln -s ${PWD}/.bash_aliases $HOME/.bash_aliases
-      rm -f $HOME/.profile 2> /dev/null
-      ln -s ${PWD}/.profile $HOME/.profile
-      mkdir $HOME/.local/bin
-      PATH=$HOME/.local/bin:$PATH
-   fi
-fi
-
-# Install Google Chrome
-if [[ $picks == *"Chrome"* ]]; then
-   if dpkg -s google-chrome-stable > /dev/null ; then
-      printf "${GREEN}"
-      echo "Chrome already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Chrome"
-      printf "${NC}"
-      curl "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" -o "$HOME/Downloads/google-chrome-stable_current_amd64.deb"
-      sudo dpkg -i $HOME/Downloads/google-chrome-stable_current_amd64.deb
-   fi
-fi
-
-# Install Slack
-if [[ $picks == *"Slack"* ]]; then
-   if dpkg -s slack-desktop > /dev/null ; then
-      printf "${GREEN}"
-      echo "Slack already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Slack"
-      printf "${NC}"
-      curl "https://downloads.slack-edge.com/linux_releases/slack-desktop-${slack_version}-amd64.deb" -o "$HOME/Downloads/slack-desktop-${slack_version}-amd64.deb"
-      sudo dpkg -i $HOME/Downloads/slack-desktop-${slack_version}-amd64.deb
-   fi
-fi
-
-# Start Firewall
-if [[ $picks == *"Firewall"* ]]; then
-   if sudo ufw status | grep -qw active > /dev/null ; then
-      printf "${GREEN}"
-      echo "Firewall is already active"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Firewall"
-      printf "${NC}"
-      sudo ufw default deny incoming
-      sudo ufw default allow outgoing
-      sudo ufw enable
-   fi
-fi
-
-# Install Corsair keyboard Driver
-if [[ $picks == *"Corsair Keyboard Driver"* ]]; then
-   if dpkg -s ckb-next > /dev/null ; then
-      printf "${GREEN}"
-      echo "Corsair Keyboard Driver already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Corsair Keyboard Driver"
-      printf "${NC}"
-      sudo add-apt-repository ppa:tatokis/ckb-next -y
-      sudo apt-get update
-      sudo apt install ckb-next -y
-   fi
-fi
-
-# Install SDKMan
-if [[ $picks == *"SDKMan"* ]]; then
-   if [[ -d $HOME/.sdkman ]] ; then
-      printf "${GREEN}"
-      echo "SDKMan already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing SDKMan"
-      printf "${NC}"
-      curl -s "https://get.sdkman.io" | bash
-      source "$HOME/.sdkman/bin/sdkman-init.sh"
-   fi
-fi
-
-# Install docker
-if [[ $picks == *"Docker"* ]]; then
-   if dpkg -s docker.io > /dev/null ; then
-      printf "${GREEN}"
-      echo "Docker is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Docker"
-      printf "${NC}"
-      sudo apt install docker.io -y
-   fi
-fi
-
-# Install VSCode
-if [[ $picks == *"VSCode"* ]]; then
-   if dpkg -s code > /dev/null ; then
-      printf "${GREEN}"
-      echo "VSCode is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing VSCode"
-      printf "${NC}"
-      curl -o ${HOME}/Downloads/code.deb -L http://go.microsoft.com/fwlink/?LinkID=760868
-      sudo dpkg -i $HOME/Downloads/code.deb
-   fi
-fi
-
-# Install Starship cross-shell prompt
-if [[ $picks == *"Starship"* ]]; then
-   if starship --version > /dev/null ; then
-      printf "${GREEN}"
-      echo "Starship is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Starship"
-      printf "${NC}"
-      curl -fsSL https://starship.rs/install.sh | sh
-   fi 
+   rm -f $HOME/.bashrc
+   ln -s ${PWD}/.bashrc $HOME/.bashrc
+   rm -f $HOME/.bash_profile
+   ln -s ${PWD}/.bash_profile $HOME/.bash_profile
+   rm -f $HOME/.bash_logout 2> /dev/null
+   ln -s ${PWD}/.bash_logout $HOME/.bash_logout
+   rm -f $HOME/.bash_aliases 2> /dev/null
+   ln -s ${PWD}/.bash_aliases $HOME/.bash_aliases
+   rm -f $HOME/.profile 2> /dev/null
+   ln -s ${PWD}/.profile $HOME/.profile
+   mkdir $HOME/.local/bin
+   PATH=$HOME/.local/bin:$PATH
 fi
 
 # Install python3
-if [[ $picks == *"Python 3"* ]]; then
-   if dpkg -s python3-dev > /dev/null  ; then
-      printf "${GREEN}"
-      echo "Python 3 is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Python 3"
-      printf "${NC}"
-      sudo apt install python3-dev python3-pip python3-setuptools -y
-   fi
+if dpkg -s python3-dev > /dev/null  ; then
+   printf "${GREEN}"
+   echo "Python 3 is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Python 3"
+   printf "${NC}"
+   sudo apt install python3-dev python3-pip python3-setuptools -y
 fi
 
+# Install PyEnv
+if ppyenv --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "PyEnv is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing PyEnv"
+   printf "${NC}"
+   curl -fsSL https://pyenv.run | bash
+   pyenv install 3.11.9
+   pyenv global 3.11.9
+fi
+
+# Install The Fuck 
+pip3 install thefuck --user
+
+# Install Google Chrome
+if dpkg -s google-chrome-stable > /dev/null ; then
+   printf "${GREEN}"
+   echo "Chrome already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Chrome"
+   printf "${NC}"
+   curl "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" -o "$HOME/Downloads/google-chrome-stable_current_amd64.deb"
+   sudo dpkg -i $HOME/Downloads/google-chrome-stable_current_amd64.debp yenv
+fi
+
+# Install Slack
+if dpkg -s slack-desktop > /dev/null ; then
+   printf "${GREEN}"
+   echo "Slack already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Slack"
+   printf "${NC}"
+   curl "https://downloads.slack-edge.com/linux_releases/slack-desktop-${slack_version}-amd64.deb" -o "$HOME/Downloads/slack-desktop-${slack_version}-amd64.deb"
+   sudo dpkg -i $HOME/Downloads/slack-desktop-${slack_version}-amd64.deb
+fi
+
+# Start Firewall
+if sudo ufw status | grep -qw active > /dev/null ; then
+   printf "${GREEN}"
+   echo "Firewall is already active"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Firewall"
+   printf "${NC}"
+   sudo ufw default deny incoming
+   sudo ufw default allow outgoing
+   sudo ufw enable
+fi
+
+# Install Corsair keyboard Driver
+if dpkg -s ckb-next > /dev/null ; then
+   printf "${GREEN}"
+   echo "Corsair Keyboard Driver already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Corsair Keyboard Driver"
+   printf "${NC}"
+   sudo add-apt-repository ppa:tatokis/ckb-next -y
+   sudo apt-get update
+   sudo apt install ckb-next -y
+fi
+
+# Install SDKMan
+if [[ -d $HOME/.sdkman ]] ; then
+   printf "${GREEN}"
+   echo "SDKMan already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing SDKMan"
+   printf "${NC}"
+   curl -s "https://get.sdkman.io" | bash
+   source "$HOME/.sdkman/bin/sdkman-init.sh"
+fi
+
+# Install JMeter
+if jmeter --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "JMeter is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing JMeter"
+   printf "${NC}"
+   sdk install jmeter ${jmeter_version}
+   sdk default jmeter ${jmeter_version}
+fi
+
+# Install Liquibase
+if liquibase --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Liquibase is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Liquibase"
+   printf "${NC}"
+   sdk install liquibase ${liquibase_version}
+   sdk default liquibase ${liquibase_version}
+fi
+
+# Install Kotlin
+if kotlin -version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Kotlin is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Kotlin"
+   printf "${NC}"
+   sdk install kotlin ${kotlin_version}
+   sdk default kotlin ${kotlin_version}
+fi
+
+# Install Java
+if java --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Java is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Java"
+   printf "${NC}"
+   sdk install java ${java_version}
+   sdk default java ${java_version}
+fi
+
+# Install Grails
+if grails --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Grails is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Grails"
+   printf "${NC}"
+   sdk install grails ${grails_version}
+   sdk default grails ${grails_version}
+fi
+
+# Install Groovy
+if goovy --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Groovy is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Groovy"
+   printf "${NC}"
+   sdk install groovy ${groovy_version}
+   sdk default groovy ${groovy_version}
+fi
+
+# Install Gradle
+if gradle --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Gradle is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Gradle"
+   printf "${NC}"
+   sdk install gradle ${gradle_version}
+   sdk default gradle ${gradle_version}
+fi
+
+# Install Maven
+if mvn --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Maven is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Maven"
+   printf "${NC}"
+   sdk install maven ${maven_version}
+   sdk default maven ${maven_version}
+fi
+
+# Install docker
+if dpkg -s docker.io > /dev/null ; then
+   printf "${GREEN}"
+   echo "Docker is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Docker"
+   printf "${NC}"
+   sudo apt install docker.io -y
+   sudo groupadd docker
+   sudo usermod -aG docker ${USER}
+fi
+
+# Install VSCode
+if dpkg -s code > /dev/null ; then
+   printf "${GREEN}"
+   echo "VSCode is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing VSCode"
+   printf "${NC}"
+   curl -o ${HOME}/Downloads/code.deb -L http://go.microsoft.com/fwlink/?LinkID=760868
+   sudo dpkg -i $HOME/Downloads/code.deb
+fi
+
+# Install Starship cross-shell prompt
+if starship --version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Starship is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Starship"
+   printf "${NC}"
+   sudo curl -fsSL https://starship.rs/install.sh | sh
+fi 
+
 # Install golang
-if [[ $picks ==  *"GoLang"* ]]; then
-   if go version > /dev/null ; then
-      printf "${GREEN}"
-      echo "GoLang is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing GoLang"
-      printf "${NC}"
-      mkdir -p $HOME/Downloads/
-      curl "https://dl.google.com/go/go${go_version}.linux-amd64.tar.gz" -o "$HOME/Downloads/go${go_version}.linux-amd64.tar.gz"
-      sudo tar -C /usr/local -xzf $HOME/Downloads/go${go_version}.linux-amd64.tar.gz
-      export PATH=$PATH:/usr/local/go/bin
-   fi
+if go version > /dev/null ; then
+   printf "${GREEN}"
+   echo "GoLang is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing GoLang"
+   printf "${NC}"
+   mkdir -p $HOME/Downloads/
+   curl "https://dl.google.com/go/go${go_version}.linux-amd64.tar.gz" -o "$HOME/Downloads/go${go_version}.linux-amd64.tar.gz"
+   sudo tar -C /usr/local -xzf $HOME/Downloads/go${go_version}.linux-amd64.tar.gz
+   export PATH=$PATH:/usr/local/go/bin
 fi
 
 # Install Packer
-if [[ $picks ==  *"Packer"* ]]; then
-   if $HOME/.local/bin/packer version > /dev/null ; then
-      printf "${GREEN}"
-      echo "Packer is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing Packer"
-      printf "${NC}"
-      curl "https://releases.hashicorp.com/packer/${packer_version}/packer_${packer_version}_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
-      unzip $HOME/Downloads/packer_${packer_version}_linux_amd64.zip
-      sudo mv packer ~/.local/bin/packer
-   fi
+if $HOME/.local/bin/packer version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Packer is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing Packer"
+   printf "${NC}"
+   curl "https://releases.hashicorp.com/packer/${packer_version}/packer_${packer_version}_linux_amd64.zip" -o "$HOME/Downloads/packer_1.6.6_linux_amd64.zip"
+   unzip $HOME/Downloads/packer_${packer_version}_linux_amd64.zip
+   sudo mv packer ~/.local/bin/packer
 fi
 
 # Install ARM Packer
-if [[ $picks ==  *"ARM Packer"* ]]; then
-   if [ -f "$HOME/.local/bin/packer-builder-arm" ]; then
-      printf "${GREEN}"
-      echo "ARM Packer is already installed"
-      printf "${NC}"
-   else
-      printf "${GREEN}"
-      echo "Installing ARM Packer"
-      printf "${NC}"
-      pushd ..
-         printf "here"
-         if [ ! -d "packer-builder-arm" ]; then
-            git clone https://github.com/mkaczanowski/packer-builder-arm
-         fi
-         cd packer-builder-arm/
-         go mod download
-         go build
-         sudo mv packer-builder-arm ~/.local/bin/
-      popd
+if [ -f "$HOME/.local/bin/packer-builder-arm" ]; then
+   printf "${GREEN}"
+   echo "ARM Packer is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing ARM Packer"
+   printf "${NC}"
+   pushd ..
+      printf "here"
+      if [ ! -d "packer-builder-arm" ]; then
+         git clone https://github.com/mkaczanowski/packer-builder-arm
+      fi
+      cd packer-builder-arm/
+      go mod download
+      go build
+      sudo mv packer-builder-arm ~/.local/bin/
+   popd
    fi
-fi
 
 # Install Terraform
-if [[ $picks ==  *"Terraform"* ]]; then
-   if terraform version > /dev/null ; then
-      printf "${GREEN}"
-      echo "Terraform is already installed"
-      printf "${NC}" 
-   else
-      printf "${GREEN}"
-      echo "Installing Terraform"
-      printf "${NC}"
-      curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
-      sudo apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
-      sudo apt-get update 
-      sudo apt-get install terraform=1.2.4 -y
-   fi
-fi
-
-# Install JMeter  -- fails
-if [[ $picks ==  *"JMeter"* ]]; then
-   if [ -d "$HOME/.local/share/apache-jmeter" ]; then
-      printf "${GREEN}"
-      echo "JMeter is already installed"
-      printf "${NC}" 
-   else
-      printf "${GREEN}"
-      echo "Installing JMeter"
-      printf "${NC}"
-      curl "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-${jmeter_version}.zip" -o "$HOME/Downloads/apache-jmeter-${jmeter_version}.zip"
-      unzip $HOME/Downloads/apache-jmeter-${jmeter_version}.zip -d ~/.local/share
-      ln -s  ~/.local/share/apache-jmeter-${jmeter_version} ~/.local/share/apache-jmeter
-   fi
+if terraform version > /dev/null ; then
+   printf "${GREEN}"
+   echo "Terraform is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Terraform"
+   printf "${NC}"
+   curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
+   sudo apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+   sudo apt-get update 
+   sudo apt-get install terraform=1.2.4 -y
 fi
 
 # Install Remmina
-if [[ $picks ==  *"Remmina"* ]]; then
-   if dpkg -s remmina 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "Remmina is already installed"
-      printf "${NC}" 
-   else
-      printf "${GREEN}"
-      echo "Installing Remmina"
-      printf "${NC}"
-      sudo apt-add-repository ppa:remmina-ppa-team/remmina-next
-      sudo apt update
-      sudo apt install remmina remmina-plugin-rdp remmina-plugin-secret
-   fi
+if dpkg -s remmina 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "Remmina is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing Remmina"
+   printf "${NC}"
+   sudo apt-add-repository ppa:remmina-ppa-team/remmina-next
+   sudo apt update
+   sudo apt install remmina remmina-plugin-rdp remmina-plugin-secret
 fi
 
-# Install Node
-if [[ $picks == *"Node"* ]]; then
-  if node --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "Node is already installed"
-      printf "${NC}"
-  else
-    sudo apt-get update
-    sudo apt-get install -y nodejs
-  fi 
+# Install NVM and Node
+if [ -f "$HOME/.nvm/nvm.sh" ]; then
+   printf "${GREEN}"
+   echo "nvm is already installed"
+   printf "${NC}"
+else
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v${nvm_version}/install.sh | bash
+   export NVM_DIR="$HOME/.nvm"
+   . "$NVM_DIR/nvm.sh"
+   . "$NVM_DIR/bash_completion"
+   nvm install ${default_node_version}
 fi
 
-if [[ $picks == *"Yarn"* ]]; then
-  if yarn --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "Yarn is already installed"
-      printf "${NC}"
-  else
-      curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
-      echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
-      sudo apt update && sudo apt install yarn -y
-  fi
+# Install Yarn 
+if yarn --version 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "Yarn is already installed"
+   printf "${NC}"
+else
+   curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
+   echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+   sudo apt install yarn -y
 fi
 
-if [[ $picks == *"Hub"* ]]; then
-  if hub --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "Hub is already installed"
-      printf "${NC}"
-  else
-      curl -L https://github.com/github/hub/releases/download/v${hub_version}/hub-linux-amd64-${hub_version}.tgz -o "$HOME/Downloads/hub-linux-amd64-${hub_version}.tgz"
-      tar -zxvf $HOME/Downloads/hub-linux-amd64-${hub_version}.tgz -C ~/.local/share
-      ln -s  ~/.local/share/hub-linux-amd64-${hub_version} ~/.local/share/hub-linux
-  fi
+# Install Github Hub, a git extension
+if hub --version 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "Hub is already installed"
+   printf "${NC}"
+else
+   curl -L https://github.com/github/hub/releases/download/v${hub_version}/hub-linux-amd64-${hub_version}.tgz -o "$HOME/Downloads/hub-linux-amd64-${hub_version}.tgz"
+   tar -zxvf $HOME/Downloads/hub-linux-amd64-${hub_version}.tgz -C ~/.local/share
+   ln -s  ~/.local/share/hub-linux-amd64-${hub_version} ~/.local/share/hub-linux
 fi
 
-if [[ $picks == *"Liquibase"* ]]; then
-  if [ -d "$HOME/.local/share/liquibase" ]; then
-      printf "${GREEN}"
-      echo "Liquibase is already installed"
-      printf "${NC}"
-  else
-      curl -L https://github.com/liquibase/liquibase/releases/download/v${liquibase_version}/liquibase-${liquibase_version}.tar.gz -o "$HOME/Downloads/liquibase-${liquibase_version}.tar.gz"
-      mkdir -p ~/.local/share/liquibase-${liquibase_version}
-      tar -zxvf $HOME/Downloads/liquibase-${liquibase_version}.tar.gz -C ~/.local/share/liquibase-${liquibase_version}
-      rm ~/.local/share/liquibase
-      ln -s  ~/.local/share/liquibase-${liquibase_version} ~/.local/share/liquibase
-  fi
+# Install Google Cloud CLI
+if gcloud --version 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "GCloud is already installed"
+   printf "${NC}"
+else
+   echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+   curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
+   sudo apt-get update 
+   sudo apt-get install -y google-cloud-sdk
+   sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
 fi
 
-if [[ $picks == *"GCloud"* ]]; then
-   if gcloud --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "GCloud is already installed"
-      printf "${NC}"
-   else
-      echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
-      curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
-      sudo apt-get update 
-      sudo apt-get install -y google-cloud-sdk
-      sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-scloud_sql_proxydk-app-engine-python-extras google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
-   fi
+# Install Cloud SQL Auth Proxy
+if cloud_sql_proxy --version 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "cloud_sql_proxy already installed"
+   printf "${NC}"
+else
+   wget https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64 -O cloud_sql_proxy
+   chmod +x cloud_sql_proxy
+   mv cloud_sql_proxy ${HOME}/.local/bin/
 fi
 
-if [[ $picks == *"cloud_sql_proxy"* ]]; then
-   if cloud_sql_proxy --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "cloud_sql_proxy already installed"
-      printf "${NC}"
-   else
-      wget https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64 -O cloud_sql_proxy
-      chmod +x cloud_sql_proxy
-      mv cloud_sql_proxy ${HOME}/.local/bin/
-   fi
-fi
-
-
-if  [[ $picks == *"gh"* ]]; then
-  if gh --version 2> /dev/null > /dev/null ; then
-      printf "${GREEN}"
-      echo "gh is already installed"
-      printf "${NC}"
-   else
-      curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-      sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
-      echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-      sudo apt update
-      sudo apt install gh
-   fi
-fi
-
-if  [[ $picks == *"nvm"* ]]; then
-  if [ -f "$HOME/.nvm/nvm.sh" ]; then
-      printf "${GREEN}"
-      echo "nvm is already installed"
-      printf "${NC}"
-   else
-      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v${nvm_version}/install.sh | bash
-      export NVM_DIR="$HOME/.nvm"
-      . "$NVM_DIR/nvm.sh"
-      . "$NVM_DIR/bash_completion"
-      nvm install ${default_node_version}
-   fi
+# Install Github CLI
+if gh --version 2> /dev/null > /dev/null ; then
+   printf "${GREEN}"
+   echo "gh is already installed"
+   printf "${NC}"
+else
+   curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+   sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+   sudo apt update
+   sudo apt install gh
 fi

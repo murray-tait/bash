@@ -76,14 +76,19 @@ if [ -d /usr/local/go/bin ]; then
     export PATH=/usr/local/go/bin:$PATH
 fi
 
-# complete -W "\`grep -oE '^[a-zA-Z0-export PYENV_ROOT="$HOME/.pyenv"
-# [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-# eval "$(pyenv init -)"
+export PYENV_ROOT="$HOME/.pyenv"
+if [ -d $PYENV_ROOT/bin ]; then
+    export PATH="$PYENV_ROOT/bin:$PATH"
+    eval "$(pyenv init -)"
+    eval "$(pyenv virtualenv-init -)"
+fi
 
 eval "$(starship init bash)"
 
 export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+if [ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]; then
+    source "$HOME/.sdkman/bin/sdkman-init.sh"
+fi
 
 eval "$(thefuck --alias)"
 
@@ -97,19 +102,10 @@ if [ -d $HOME/.poetry/bin ]; then
     export PATH="$HOME/.poetry/bin:$PATH"
 fi
 
-if [ -d "$HOME/.local/share/apache-jmeter" ]; then
-    export PATH=$HOME/.local/share/apache-jmeter/bin:$PATH
-fi
-
 if [ -d "$HOME/.local/share/hub-linux" ]; then
     export PATH=$HOME/.local/share/hub-linux/bin:$PATH
     eval "$(hub alias -s)"
 fi
-
-if [ -d "$HOME/.local/share/liquibase" ]; then
-    export PATH=$HOME/.local/share/liquibase:$PATH
-fi
-
 
 export NVM_DIR="$HOME/.nvm"
 if [ -s "$NVM_DIR/nvm.sh" ]; then
