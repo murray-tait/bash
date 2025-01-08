@@ -2,7 +2,7 @@
 
 set -e
 
-sudo apt update 
+sudo apt update  > /dev/null
 
 RED='\033[0;31m'
 NC='\033[0m'
@@ -31,8 +31,8 @@ nvm_version=0.40.1
 printf "${GREEN}"
 echo "Installing some basic packages"
 printf "${NC}"
-sudo apt-get update
-sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y
+sudo apt-get update > /dev/null
+sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y  > /dev/null
 
 # Overlay this repo into the users bash startup scripts
 if [[ -L "$HOME/.bashrc" ]]; then
@@ -70,7 +70,7 @@ else
 fi
 
 # Install PyEnv
-if ppyenv --version > /dev/null ; then
+if pyenv --version > /dev/null ; then
    printf "${GREEN}"
    echo "PyEnv is already installed"
    printf "${NC}"
@@ -84,7 +84,16 @@ else
 fi
 
 # Install The Fuck 
-pip3 install thefuck --user
+if fuck --version > /dev/null 2> /dev/null; then
+   printf "${GREEN}"
+   echo "The Fuck is already installed"
+   printf "${NC}" 
+else
+   printf "${GREEN}"
+   echo "Installing The Fuck"
+   printf "${NC}"
+   pip3 install thefuck --user
+fi
 
 # Install Google Chrome
 if dpkg -s google-chrome-stable > /dev/null ; then
@@ -150,11 +159,12 @@ else
    echo "Installing SDKMan"
    printf "${NC}"
    curl -s "https://get.sdkman.io" | bash
-   source "$HOME/.sdkman/bin/sdkman-init.sh"
 fi
 
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+
 # Install JMeter
-if jmeter --version > /dev/null ; then
+if jmeter --version > /dev/null 2> /dev/null; then
    printf "${GREEN}"
    echo "JMeter is already installed"
    printf "${NC}" 
@@ -167,7 +177,7 @@ else
 fi
 
 # Install Liquibase
-if liquibase --version > /dev/null ; then
+if liquibase --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Liquibase is already installed"
    printf "${NC}" 
@@ -180,7 +190,7 @@ else
 fi
 
 # Install Kotlin
-if kotlin -version > /dev/null ; then
+if kotlin -version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Kotlin is already installed"
    printf "${NC}" 
@@ -193,7 +203,7 @@ else
 fi
 
 # Install Java
-if java --version > /dev/null ; then
+if java --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Java is already installed"
    printf "${NC}" 
@@ -206,7 +216,7 @@ else
 fi
 
 # Install Grails
-if grails --version > /dev/null ; then
+if grails --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Grails is already installed"
    printf "${NC}" 
@@ -219,7 +229,7 @@ else
 fi
 
 # Install Groovy
-if goovy --version > /dev/null ; then
+if groovy --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Groovy is already installed"
    printf "${NC}" 
@@ -232,7 +242,7 @@ else
 fi
 
 # Install Gradle
-if gradle --version > /dev/null ; then
+if gradle --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Gradle is already installed"
    printf "${NC}" 
@@ -245,7 +255,7 @@ else
 fi
 
 # Install Maven
-if mvn --version > /dev/null ; then
+if mvn --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Maven is already installed"
    printf "${NC}" 
@@ -258,7 +268,7 @@ else
 fi
 
 # Install docker
-if dpkg -s docker.io > /dev/null ; then
+if dpkg -s docker.io > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Docker is already installed"
    printf "${NC}"
@@ -272,7 +282,7 @@ else
 fi
 
 # Install VSCode
-if dpkg -s code > /dev/null ; then
+if dpkg -s code > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "VSCode is already installed"
    printf "${NC}"
@@ -285,7 +295,7 @@ else
 fi
 
 # Install Starship cross-shell prompt
-if starship --version > /dev/null ; then
+if starship --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Starship is already installed"
    printf "${NC}"
@@ -297,7 +307,7 @@ else
 fi 
 
 # Install golang
-if go version > /dev/null ; then
+if go version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "GoLang is already installed"
    printf "${NC}"
@@ -312,7 +322,7 @@ else
 fi
 
 # Install Packer
-if $HOME/.local/bin/packer version > /dev/null ; then
+if $HOME/.local/bin/packer version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Packer is already installed"
    printf "${NC}"
@@ -326,28 +336,27 @@ else
 fi
 
 # Install ARM Packer
-if [ -f "$HOME/.local/bin/packer-builder-arm" ]; then
-   printf "${GREEN}"
-   echo "ARM Packer is already installed"
-   printf "${NC}"
-else
-   printf "${GREEN}"
-   echo "Installing ARM Packer"
-   printf "${NC}"
-   pushd ..
-      printf "here"
-      if [ ! -d "packer-builder-arm" ]; then
-         git clone https://github.com/mkaczanowski/packer-builder-arm
-      fi
-      cd packer-builder-arm/
-      go mod download
-      go build
-      sudo mv packer-builder-arm ~/.local/bin/
-   popd
-   fi
+# if [ -f "$HOME/.local/bin/packer-builder-arm" ]; then
+#    printf "${GREEN}"
+#    echo "ARM Packer is already installed"
+#    printf "${NC}"
+# else
+#    printf "${GREEN}"
+#    echo "Installing ARM Packer"
+#    printf "${NC}"
+#    pushd ..
+#       if [ ! -d "packer-builder-arm" ]; then
+#          git clone https://github.com/mkaczanowski/packer-builder-arm
+#       fi
+#       cd packer-builder-arm/
+#       go mod download
+#       go build
+#       sudo mv packer-builder-arm ~/.local/bin/
+#    popd
+# fi
 
 # Install Terraform
-if terraform version > /dev/null ; then
+if terraform version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Terraform is already installed"
    printf "${NC}" 
