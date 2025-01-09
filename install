@@ -83,16 +83,28 @@ else
    pyenv global 3.11.9
 fi
 
-# Install The Fuck 
+# Install The Fuck
 if fuck --version > /dev/null 2> /dev/null; then
    printf "${GREEN}"
    echo "The Fuck is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing The Fuck"
    printf "${NC}"
    pip3 install thefuck --user
+fi
+
+# Install pre-commit
+if pre-commit --version > /dev/null 2> /dev/null; then
+   printf "${GREEN}"
+   echo "pre-commit is already installed"
+   printf "${NC}"
+else
+   printf "${GREEN}"
+   echo "Installing pre-commit "
+   printf "${NC}"
+   pip3 install pre-commit --user
 fi
 
 # Install Google Chrome
@@ -167,7 +179,7 @@ source "$HOME/.sdkman/bin/sdkman-init.sh"
 if jmeter --version > /dev/null 2> /dev/null; then
    printf "${GREEN}"
    echo "JMeter is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing JMeter"
@@ -180,7 +192,7 @@ fi
 if liquibase --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Liquibase is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Liquibase"
@@ -193,7 +205,7 @@ fi
 if kotlin -version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Kotlin is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Kotlin"
@@ -206,7 +218,7 @@ fi
 if java --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Java is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Java"
@@ -219,7 +231,7 @@ fi
 if grails --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Grails is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Grails"
@@ -232,7 +244,7 @@ fi
 if groovy --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Groovy is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Groovy"
@@ -245,7 +257,7 @@ fi
 if gradle --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Gradle is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Gradle"
@@ -258,7 +270,7 @@ fi
 if mvn --version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Maven is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Maven"
@@ -304,7 +316,7 @@ else
    echo "Installing Starship"
    printf "${NC}"
    sudo curl -fsSL https://starship.rs/install.sh | sh
-fi 
+fi
 
 # Install golang
 if go version > /dev/null 2> /dev/null ; then
@@ -359,14 +371,14 @@ fi
 if terraform version > /dev/null 2> /dev/null ; then
    printf "${GREEN}"
    echo "Terraform is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Terraform"
    printf "${NC}"
    curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
    sudo apt-add-repository "deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
-   sudo apt-get update 
+   sudo apt-get update
    sudo apt-get install terraform=1.2.4 -y
 fi
 
@@ -374,7 +386,7 @@ fi
 if dpkg -s remmina 2> /dev/null > /dev/null ; then
    printf "${GREEN}"
    echo "Remmina is already installed"
-   printf "${NC}" 
+   printf "${NC}"
 else
    printf "${GREEN}"
    echo "Installing Remmina"
@@ -397,7 +409,7 @@ else
    nvm install ${default_node_version}
 fi
 
-# Install Yarn 
+# Install Yarn
 if yarn --version 2> /dev/null > /dev/null ; then
    printf "${GREEN}"
    echo "Yarn is already installed"
@@ -427,7 +439,7 @@ if gcloud --version 2> /dev/null > /dev/null ; then
 else
    echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
    curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
-   sudo apt-get update 
+   sudo apt-get update
    sudo apt-get install -y google-cloud-sdk
    sudo apt-get install -y google-cloud-sdk-app-engine-python google-cloud-sdk-app-engine-java google-cloud-sdk-app-engine-go google-cloud-sdk-bigtable-emulator google-cloud-sdk-cbt google-cloud-sdk-cloud-build-local google-cloud-sdk-datalab google-cloud-sdk-datastore-emulator google-cloud-sdk-firestore-emulator google-cloud-sdk-pubsub-emulator
 fi

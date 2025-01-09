@@ -116,7 +116,7 @@ fi
 
 export PATH=/usr/bin:$PATH
 
-if [ -d "$HOME/.pyenv/bin" ]; then 
+if [ -d "$HOME/.pyenv/bin" ]; then
     export PATH="$HOME/.pyenv/bin:$PATH"
     eval "$(pyenv init -)"
 

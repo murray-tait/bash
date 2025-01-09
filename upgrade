@@ -7,9 +7,14 @@ GREEN='\033[0;32m'
 
 
 printf "${GREEN}"
+echo "Update pip"
+printf "${NC}"
+pip3 install --upgrade pip
+
+printf "${GREEN}"
 echo "Getting information about the latest versions of available apt packages"
 printf "${NC}"
-sudo apt update 
+sudo apt update
 
 printf "${GREEN}"
 echo "Updating this repository"
@@ -78,5 +83,3 @@ echo "Updating VSCode"
 printf "${NC}"
 sudo apt upgrade -y code
 printf "${NC}"
-
-

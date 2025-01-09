@@ -16,7 +16,7 @@ alias l='ls -CF'
 
 alias python=python3
 
-alias sshforget="ssh-keygen -f "/home/murray/.ssh/known_hosts" -R" 
+alias sshforget="ssh-keygen -f "/home/murray/.ssh/known_hosts" -R"
 
 alias tfp="terraform workspace list && terraform plan -lock=false"
 alias tfa="terraform workspace list && terraform apply"
@@ -41,12 +41,12 @@ alias gt="git log --pretty=oneline --graph --decorate --all"
 alias gittree="git log --pretty=oneline --graph --decorate --all"
 
 function moobang() {
-   docker-compose stop 
-   docker-compose rm -f 
+   docker-compose stop
+   docker-compose rm -f
    docker-compose build
-   docker-compose up -d 
+   docker-compose up -d
    docker-compose logs -t -f
-}  
+}
 
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
