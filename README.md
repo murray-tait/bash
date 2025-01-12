@@ -44,7 +44,7 @@ git config user.email "6074789+deathtumble@users.noreply.github.com"
 ### Run the install script
 
 ```bash
-./install
+make install-all
 ```
 
 ## The updating the installed software
