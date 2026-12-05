@@ -64,13 +64,6 @@ if ! shopt -oq posix; then
   fi
 fi
 
-# The next line updates PATH for the Google Cloud SDK.
-# source '/home/murray/r10k/sts_workspaces/neoalert/google-cloud-sdk/google-cloud-sdk/path.bash.inc'
-
-# The next line enables shell command completion for gcloud.
-# source '/home/murray/r10k/sts_workspaces/neoalert/google-cloud-sdk/google-cloud-sdk/completion.bash.inc'
-
-
 if [ -d /usr/local/go/bin ]; then
     export GOPATH=$HOME/go
     export PATH=/usr/local/go/bin:$PATH

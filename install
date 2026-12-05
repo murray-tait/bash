@@ -32,7 +32,7 @@ printf "${GREEN}"
 echo "Installing some basic packages"
 printf "${NC}"
 sudo apt-get update > /dev/null
-sudo apt-get install git curl unzip nmap qemu-user-static e2fsprogs dosfstools dosfstools jq fzf -y  > /dev/null
+sudo apt-get install git curl unzip nmap e2fsprogs dosfstools dosfstools jq fzf -y  > /dev/null
 
 # Overlay this repo into the users bash startup scripts
 if [[ -L "$HOME/.bashrc" ]]; then
